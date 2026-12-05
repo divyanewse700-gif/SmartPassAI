@@ -1,0 +1,17 @@
+.app-navbar,
+.app-sidebar,
+.app-footer {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.app-sidebar nav {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.app-footer {
+  color: #8b929f;
+  font-size: 0.75rem;
+}

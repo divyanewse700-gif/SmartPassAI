@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="wash" x1="120" y1="20" x2="1510" y2="950" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6F8BDA" stop-opacity=".10"/>
+      <stop offset=".52" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#70B7C1" stop-opacity=".10"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="1020" y1="0" x2="1520" y2="520" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#C9D6EE" stop-opacity=".16"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#wash)" d="M0 0h1600v1000H0z"/>
+  <path stroke="url(#arc)" stroke-width="1.4" d="M1120-260c0 360 292 652 652 652"/>
+  <path stroke="#fff" stroke-opacity=".52" stroke-width="54" d="M1120-260c0 360 292 652 652 652"/>
+  <path stroke="#B9CBE8" stroke-opacity=".14" stroke-width="1.2" d="M1190-260c0 321 261 582 582 582"/>
+  <circle cx="140" cy="870" r="230" stroke="#fff" stroke-opacity=".42" stroke-width="1.2"/>
+  <circle cx="140" cy="870" r="278" stroke="#D2DDF0" stroke-opacity=".20" stroke-width="46"/>
+  <path fill="#fff" fill-opacity=".24" d="M0 530c212-86 376-66 510 70v400H0z"/>
+</svg>
