@@ -1,10 +1,13 @@
 const Visitor = require("../models/visitor");
+const { removeUploadedFile } = require("../services/uploadService");
 
 const { extractTextFromImage } = require("../services/documentOCRService");
 
 const { extractDocumentDetails } = require("../services/aiDocumentService");
 
 const analyzeDocument = async (req, res) => {
+  let keepUploadedFile = false;
+
   try {
     const { visitorId } = req.body;
 
@@ -22,7 +25,10 @@ const analyzeDocument = async (req, res) => {
       });
     }
 
-    const visitor = await Visitor.findById(visitorId);
+    const visitor = await Visitor.findOne({
+      _id: visitorId,
+      organizationId: req.user.organizationId,
+    });
 
     if (!visitor) {
       return res.status(404).json({
@@ -44,6 +50,7 @@ const analyzeDocument = async (req, res) => {
     visitor.idProofImage = req.file.path;
 
     await visitor.save();
+    keepUploadedFile = true;
 
     res.status(200).json({
       success: true,
@@ -51,11 +58,15 @@ const analyzeDocument = async (req, res) => {
       visitor,
     });
   } catch (error) {
+    console.error("Failed to analyze document:", error.message);
     res.status(500).json({
       success: false,
       message: "Failed to analyze document",
-      error: error.message,
     });
+  } finally {
+    if (!keepUploadedFile) {
+      await removeUploadedFile(req.file?.path);
+    }
   }
 };
 

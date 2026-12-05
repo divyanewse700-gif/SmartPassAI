@@ -3,12 +3,31 @@ const Visit = require("../models/visit");
 const QRCode = require("qrcode");
 const crypto = require("crypto");
 
+const listPasses = async (req, res) => {
+  try {
+    const passes = await Pass.find({ organizationId: req.user.organizationId })
+      .populate({ path: "visitorId", select: "fullName" })
+      .populate({ path: "visitId", select: "purpose visitDate status" })
+      .sort({ createdAt: -1 })
+      .limit(100)
+      .lean();
+
+    return res.status(200).json({ success: true, passes });
+  } catch (error) {
+    console.error("Failed to list passes:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to load passes",
+    });
+  }
+};
+
 const createPass = async (req, res) => {
   try {
-    const { organizationId, visitId, visitorId, validFrom, validUntil } =
-      req.body;
+    const { visitId, validFrom, validUntil } = req.body;
+    const organizationId = req.user.organizationId;
 
-    const visit = await Visit.findById(visitId);
+    const visit = await Visit.findOne({ _id: visitId, organizationId });
 
     if (!visit) {
       return res.status(404).json({
@@ -24,7 +43,7 @@ const createPass = async (req, res) => {
       });
     }
 
-    const existingPass = await Pass.findOne({ visitId });
+    const existingPass = await Pass.findOne({ visitId, organizationId });
 
     if (existingPass) {
       return res.status(400).json({
@@ -33,12 +52,27 @@ const createPass = async (req, res) => {
       });
     }
 
+    const from = new Date(validFrom);
+    const until = new Date(validUntil);
+    if (
+      !validFrom ||
+      !validUntil ||
+      Number.isNaN(from.getTime()) ||
+      Number.isNaN(until.getTime()) ||
+      from > until
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid pass date range is required",
+      });
+    }
+
     const passCode = `SP-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
 
     const qrData = JSON.stringify({
       passCode,
-      visitId,
-      visitorId,
+      visitId: visit._id,
+      visitorId: visit.visitorId,
     });
 
     const qrCodeImage = await QRCode.toDataURL(qrData);
@@ -46,11 +80,11 @@ const createPass = async (req, res) => {
     const pass = await Pass.create({
       organizationId,
       visitId,
-      visitorId,
+      visitorId: visit.visitorId,
       passCode,
       qrData,
-      validFrom,
-      validUntil,
+      validFrom: from,
+      validUntil: until,
     });
 
     res.status(201).json({
@@ -60,14 +94,15 @@ const createPass = async (req, res) => {
       qrCodeImage,
     });
   } catch (error) {
+    console.error("Failed to generate pass:", error.message);
     res.status(500).json({
       success: false,
       message: "Failed to generate pass",
-      error: error.message,
     });
   }
 };
 
 module.exports = {
+  listPasses,
   createPass,
 };

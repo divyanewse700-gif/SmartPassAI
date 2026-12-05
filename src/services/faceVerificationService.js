@@ -1,8 +1,9 @@
 const ort = require("onnxruntime-node");
+const path = require("node:path");
 
 const { preprocessFaceImage } = require("./facePreprocessingService");
 
-const MODEL_PATH = "./models/face/facenet.onnx";
+const MODEL_PATH = path.resolve(__dirname, "../../models/face/facenet.onnx");
 
 const generateFaceEmbedding = async (imagePath) => {
   const processed = await preprocessFaceImage(imagePath);

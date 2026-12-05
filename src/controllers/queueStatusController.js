@@ -20,7 +20,10 @@ const updateQueueStatus = async (req, res) => {
       });
     }
 
-    const queueEntry = await Queue.findById(queueId);
+    const queueEntry = await Queue.findOne({
+      _id: queueId,
+      organizationId: req.user.organizationId,
+    });
 
     if (!queueEntry) {
       return res.status(404).json({
@@ -64,10 +67,10 @@ const updateQueueStatus = async (req, res) => {
       queue: queueEntry,
     });
   } catch (error) {
+    console.error("Failed to update queue status:", error.message);
     res.status(500).json({
       success: false,
       message: "Failed to update queue status",
-      error: error.message,
     });
   }
 };

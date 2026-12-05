@@ -3,32 +3,15 @@ const Visit = require("../models/visit");
 
 const createQueueEntry = async (req, res) => {
   try {
-    const { organizationId, visitorId, visitId, serviceType, priority } =
-      req.body;
+    const { visitorId, visitId, serviceType, priority } = req.body;
+    const organizationId = req.user.organizationId;
 
-    // Find the latest queue number for this organization
-    const lastQueueEntry = await Queue.findOne({
-      organizationId,
-      serviceType,
-    }).sort({ queueNumber: -1 });
-
-    const queueNumber = lastQueueEntry ? lastQueueEntry.queueNumber + 1 : 1;
-
-    const queueEntry = await Queue.create({
-      organizationId,
-      visitorId,
-      visitId,
-      queueNumber,
-      serviceType,
-      priority: priority || "NORMAL",
-    });
-
-    const visit = await Visit.findById(visitId);
+    const visit = await Visit.findOne({ _id: visitId, organizationId });
 
     if (!visit) {
       return res.status(404).json({
         success: false,
-        message: "Visit not found",
+        message: "Visit not found in your organization",
       });
     }
 
@@ -39,8 +22,16 @@ const createQueueEntry = async (req, res) => {
       });
     }
 
+    if (String(visit.visitorId) !== String(visitorId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Visitor does not match the selected visit",
+      });
+    }
+
     const existingQueueEntry = await Queue.findOne({
       visitId,
+      organizationId,
     });
 
     if (existingQueueEntry) {
@@ -50,16 +41,31 @@ const createQueueEntry = async (req, res) => {
       });
     }
 
+    const lastQueueEntry = await Queue.findOne({
+      organizationId,
+      serviceType,
+    }).sort({ queueNumber: -1 });
+
+    const queueNumber = lastQueueEntry ? lastQueueEntry.queueNumber + 1 : 1;
+    const queueEntry = await Queue.create({
+      organizationId,
+      visitorId: visit.visitorId,
+      visitId: visit._id,
+      queueNumber,
+      serviceType,
+      priority: priority || "NORMAL",
+    });
+
     res.status(201).json({
       success: true,
       message: "Visitor added to queue successfully",
       queue: queueEntry,
     });
   } catch (error) {
+    console.error("Failed to add visitor to queue:", error.message);
     res.status(500).json({
       success: false,
       message: "Failed to add visitor to queue",
-      error: error.message,
     });
   }
 };

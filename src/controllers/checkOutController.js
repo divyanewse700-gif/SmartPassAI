@@ -5,7 +5,10 @@ const checkOutVisitor = async (req, res) => {
   try {
     const { checkInId } = req.params;
 
-    const checkIn = await CheckIn.findById(checkInId);
+    const checkIn = await CheckIn.findOne({
+      _id: checkInId,
+      organizationId: req.user.organizationId,
+    });
 
     if (!checkIn) {
       return res.status(404).json({
@@ -28,7 +31,10 @@ const checkOutVisitor = async (req, res) => {
 
     await checkIn.save();
 
-    const visit = await Visit.findById(checkIn.visitId);
+    const visit = await Visit.findOne({
+      _id: checkIn.visitId,
+      organizationId: req.user.organizationId,
+    });
 
     if (visit) {
       visit.checkOutTime = checkOutTime;
@@ -43,10 +49,10 @@ const checkOutVisitor = async (req, res) => {
       checkIn,
     });
   } catch (error) {
+    console.error("Failed to check out visitor:", error.message);
     res.status(500).json({
       success: false,
       message: "Failed to check out visitor",
-      error: error.message,
     });
   }
 };

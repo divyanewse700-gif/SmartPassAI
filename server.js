@@ -1,3 +1,4 @@
+
 require("dotenv").config();
 
 const app = require("./src/app");
@@ -10,5 +11,5 @@ connectDB();
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`SmartPass AI Backend is running on port ${PORT}`);
+    console.log(`SmartPass AI Backend is running on port ${PORT}`);
 });

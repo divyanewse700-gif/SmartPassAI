@@ -17,7 +17,7 @@ router.post(
 router.get(
     "/",
     authMiddleware,
-    roleMiddleware("ADMIN", "STAFF", "HOST"),
+    roleMiddleware("ADMIN", "STAFF", "HOST", "SECURITY"),
     getVisits
 );
 

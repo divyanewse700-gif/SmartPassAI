@@ -30,6 +30,12 @@ const visitorSchema = new mongoose.Schema(
       default: null,
     },
 
+    faceDocumentId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "OrganizationDocument",
+      default: null,
+    },
+
     faceEmbedding: {
       type: [Number],
       default: null,

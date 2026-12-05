@@ -16,7 +16,15 @@ const updateVisitStatus = async (req, res) => {
       });
     }
 
-    const visit = await Visit.findById(visitId);
+    const visitFilter = {
+      _id: visitId,
+      organizationId: req.user.organizationId,
+    };
+    if (req.user.role === "HOST") {
+      visitFilter.hostId = req.user.userId;
+    }
+
+    const visit = await Visit.findOne(visitFilter);
 
     if (!visit) {
       return res.status(404).json({
@@ -30,7 +38,10 @@ const updateVisitStatus = async (req, res) => {
     await visit.save();
 
     if (status === "APPROVED") {
-      const host = await User.findById(visit.hostId);
+      const host = await User.findOne({
+        _id: visit.hostId,
+        organizationId: req.user.organizationId,
+      });
 
       if (host && host.email) {
         await sendNotificationEmail(
@@ -47,10 +58,10 @@ const updateVisitStatus = async (req, res) => {
       visit,
     });
   } catch (error) {
+    console.error("Failed to update visit status:", error.message);
     res.status(500).json({
       success: false,
       message: "Failed to update visit status",
-      error: error.message,
     });
   }
 };

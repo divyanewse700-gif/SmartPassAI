@@ -1,7 +1,7 @@
 const sharp = require("sharp");
 
-const preprocessFaceImage = async (imagePath) => {
-  const { data, info } = await sharp(imagePath)
+const preprocessFaceImage = async (imageInput) => {
+  const { data, info } = await sharp(imageInput)
     .resize(160, 160)
     .removeAlpha()
     .raw()

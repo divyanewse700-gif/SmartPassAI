@@ -3,9 +3,10 @@ const Visit = require("../models/visit");
 
 const checkInVisitor = async (req, res) => {
   try {
-    const { organizationId, visitId, visitorId } = req.body;
+    const { visitId } = req.body;
+    const organizationId = req.user.organizationId;
 
-    const visit = await Visit.findById(visitId);
+    const visit = await Visit.findOne({ _id: visitId, organizationId });
 
     if (!visit) {
       return res.status(404).json({
@@ -23,6 +24,7 @@ const checkInVisitor = async (req, res) => {
 
     const existingCheckIn = await CheckIn.findOne({
       visitId,
+      organizationId,
     });
 
     if (existingCheckIn) {
@@ -35,7 +37,7 @@ const checkInVisitor = async (req, res) => {
     const checkIn = await CheckIn.create({
       organizationId,
       visitId,
-      visitorId,
+      visitorId: visit.visitorId,
       checkedInBy: req.user.userId,
     });
 
@@ -48,10 +50,10 @@ const checkInVisitor = async (req, res) => {
       checkIn,
     });
   } catch (error) {
+    console.error("Failed to check in visitor:", error.message);
     res.status(500).json({
       success: false,
       message: "Failed to check in visitor",
-      error: error.message,
     });
   }
 };
@@ -63,7 +65,10 @@ const getActiveCheckIns = async (req, res) => {
     const checkIns = await CheckIn.find({
       organizationId,
       status: "CHECKED_IN",
-    }).sort({ checkInTime: -1 });
+    })
+      .populate("visitorId", "fullName")
+      .populate("visitId", "purpose")
+      .sort({ checkInTime: -1 });
 
     res.status(200).json({
       success: true,
